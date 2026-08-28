@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>For Muideen</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&display=swap');
+
+  :root{
+    --bg: #0a0e14;
+    --panel: #10151c;
+    --border: #232b36;
+    --steel: #4a90d9;
+    --amber: #d9a441;
+    --text: #c9d1d9;
+    --text-dim: #6e7681;
+    --green: #3fb950;
+    --red: #f85149;
+    --yellow: #e3b341;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  html, body{
+    height:100%;
+    background: var(--bg);
+    background-image:
+      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 32px 32px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text);
+    overflow: hidden;
+  }
+
+  .stage{
+    width:100%;
+    height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 20px;
+  }
+
+  .window{
+    width:100%;
+    max-width: 520px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(74,144,217,0.06);
+    overflow:hidden;
+  }
+
+  .titlebar{
+    display:flex;
+    align-items:center;
+    gap: 8px;
+    padding: 11px 14px;
+    background: #0d1218;
+    border-bottom: 1px solid var(--border);
+  }
+  .dot{ width:11px; height:11px; border-radius:50%; }
+  .dot.r{ background: var(--red); }
+  .dot.y{ background: var(--yellow); }
+  .dot.g{ background: var(--green); }
+  .filename{
+    margin-left: 8px;
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: .3px;
+  }
+
+  .body{
+    padding: 30px 24px 34px;
+    min-height: 260px;
+  }
+
+  .lineno{
+    color: #3a4250;
+    display:inline-block;
+    width: 22px;
+    user-select:none;
+  }
+
+  .prompt-line{
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--text-dim);
+  }
+  .key{ color: var(--steel); }
+  .str{ color: var(--amber); }
+  .fn{ color: var(--green); }
+  .comment{ color: var(--text-dim); font-style: italic; }
+
+  #screen1 .output{
+    margin-top: 20px;
+    font-size: clamp(19px, 6vw, 25px);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  #screen1 .output .party{ font-size: 1.1em; }
+
+  .cursor{
+    display:inline-block;
+    width: 8px;
+    height: 1.1em;
+    background: var(--steel);
+    vertical-align: middle;
+    margin-left: 3px;
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  .tap-hint{
+    margin-top: 30px;
+    font-size: 11.5px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+  .tap-hint::before{ content: "// "; color: #3a4250; }
+
+  .hidden{ display:none; }
+  .fade-out{ opacity:0; transition: opacity .35s ease; }
+
+  #screen2{ font-size: 14px; }
+  #screen2 .comment-block{ color: var(--text-dim); font-style: italic; margin-bottom: 4px; }
+  #screen2 .msg{
+    margin-top: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(13.5px, 3.9vw, 15px);
+    line-height: 2;
+    color: var(--text);
+  }
+  #screen2 .msg .str{ color: var(--amber); }
+  #screen2 .signoff{
+    margin-top: 6px;
+    color: var(--steel);
+  }
+  .heart{ display:inline-block; animation: beat 1.4s ease-in-out infinite; }
+  @keyframes beat{ 0%,100%{ transform:scale(1); } 25%{ transform:scale(1.2); } }
+
+  canvas#confetti{ position:fixed; inset:0; pointer-events:none; z-index:5; }
+
+  @media (prefers-reduced-motion: reduce){
+    .cursor, .heart{ animation:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <div class="window">
+    <div class="titlebar">
+      <div class="dot r"></div>
+      <div class="dot y"></div>
+      <div class="dot g"></div>
+      <span class="filename">birthday.js</span>
+    </div>
+
+    <div class="body">
+      <div id="screen1">
+        <div class="prompt-line"><span class="lineno">1</span><span class="comment">// incoming message</span></div>
+        <div class="prompt-line"><span class="lineno">2</span><span class="key">const</span> to = <span class="str">"Daddy Ashraf"</span>;</div>
+        <div class="prompt-line"><span class="lineno">3</span><span class="fn">send</span>(to)<span class="cursor"></span></div>
+        <div class="output">Hi Daddy Ashraf <span class="party">🎉</span></div>
+        <div class="tap-hint">tap to run next()</div>
+      </div>
+
+      <div id="screen2" class="hidden">
+        <div class="comment-block">// birthday.js — run: node wishes.js Muideen</div>
+        <div class="msg">
+          <span class="key">function</span> <span class="fn">wish</span>() {<br>
+          &nbsp;&nbsp;<span class="key">return</span> <span class="str">"Happy Birthday, Muideen! 🎉🎊"</span>;<br>
+          }<br><br>
+          <span class="comment-block">/*<br>
+          &nbsp;I wish you long life and prosperity.<br>
+          &nbsp;May Allah continue to guide and protect you,<br>
+          &nbsp;and may He grant all your heart's desires<br>
+          &nbsp;and make you eternally happy. Amin.<br>
+          */</span>
+        </div>
+        <div class="signoff">
+          console.log(<span class="str">"I love you so much <span class="heart">❤️</span>"</span>);<br>
+          <span class="comment">// so much that words can't express, Deen baba. 🥹</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<canvas id="confetti"></canvas>
+
+<script>
+  const stage = document.getElementById('stage');
+  const screen1 = document.getElementById('screen1');
+  const screen2 = document.getElementById('screen2');
+  let stageNum = 1;
+
+  stage.addEventListener('click', () => {
+    if (stageNum === 1){
+      screen1.classList.add('fade-out');
+      setTimeout(() => {
+        screen1.classList.add('hidden');
+        screen2.classList.remove('hidden');
+        screen2.style.opacity = 0;
+        screen2.style.transition = 'opacity .6s ease';
+        requestAnimationFrame(() => { screen2.style.opacity = 1; });
+        launchConfetti();
+      }, 350);
+      stageNum = 2;
+    }
+  });
+
+  function launchConfetti(){
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const colors = ['#4a90d9', '#d9a441', '#3fb950', '#c9d1d9'];
+    const pieces = [];
+    const count = window.innerWidth < 500 ? 70 : 120;
+
+    for (let i = 0; i < count; i++){
+      pieces.push({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.5,
+        w: 5 + Math.random() * 5,
+        h: 8 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speed: 1.5 + Math.random() * 2.5,
+        drift: (Math.random() - 0.5) * 1.5,
+        rot: Math.random() * 360,
+        rotSpeed: (Math.random() - 0.5) * 8,
+        opacity: 0.7 + Math.random() * 0.3
+      });
+    }
+
+    let frame = 0;
+    const maxFrames = 260;
+
+    function animate(){
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      frame++;
+      pieces.forEach(p => {
+        p.y += p.speed;
+        p.x += p.drift;
+        p.rot += p.rotSpeed;
+        ctx.save();
+        ctx.globalAlpha = frame > maxFrames - 60 ? p.opacity * (maxFrames - frame) / 60 : p.opacity;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot * Math.PI / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+        ctx.restore();
+      });
+      if (frame < maxFrames){ requestAnimationFrame(animate); }
+      else { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+    }
+    animate();
+  }
+
+  window.addEventListener('resize', () => {
+    const canvas = document.getElementById('confetti');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+</script>
+
+</body>
+</html>
